@@ -7,7 +7,11 @@ export default function Login({ onLogin }) {
   async function submit(event) {
     event.preventDefault();
     const data = Object.fromEntries(new FormData(event.currentTarget));
+    // Dismiss the keyboard while the form is still mounted.
+    const field = document.activeElement;
+    if (event.currentTarget.contains(field)) field.blur();
     const result = await onLogin(data.email, data.password);
+    if (result.ok) requestAnimationFrame(() => window.scrollTo(0, 0));
     setError(result.ok ? "" : result.message);
   }
 

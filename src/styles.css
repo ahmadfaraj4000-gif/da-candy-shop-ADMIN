@@ -1974,7 +1974,7 @@ button:disabled {
 }
 
 /* Final mobile order + QR table fix. */
-@media (max-width: 720px) {
+@media (max-width: 820px) {
   .responsive-admin-table {
     overflow: visible;
   }
@@ -2141,4 +2141,22 @@ button:disabled {
   .promotion-table td.actions { display: block; min-width: 0; }
   .promotion-table .promotion-actions { display: flex; flex-wrap: wrap; justify-content: flex-start; }
   .promotion-table .promotion-action { flex: 1 0 auto; }
+}
+
+/* Avoid iOS focus zoom while retaining the user's pinch-zoom controls. */
+@media (max-width: 1024px), (pointer: coarse) {
+  #root :is(input:not([type="checkbox"], [type="radio"]), select, textarea) {
+    font-size: max(16px, 1rem);
+    min-width: 0;
+    max-width: 100%;
+  }
+  .dashboard, .dashboard > .panel, .login-page, .login-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .login-page { justify-items: center; }
+  .login-card, .login-card label, .dashboard > *, .panel-toolbar, .search-bar {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .dashboard .responsive-admin-table td { overflow-wrap: anywhere; }
 }
