@@ -290,7 +290,7 @@ export default function Rewards({ adminToken }) {
           ["Active members", "total"],
           ["Purchases", "purchases"],
           ["Rewards ready", "ready"],
-          ["Redeemed", "redeemed"],
+          ["Grams claimed", "redeemed"],
         ].map(([label, k]) => (
           <div key={k}>
             {label}
@@ -374,7 +374,10 @@ export default function Rewards({ adminToken }) {
             <p>Card not found. Check the code and try again.</p>
           ) : (
             <>
-              <small>{member.code}</small>
+              <div className="line">
+                <small>{member.code}</small>
+                <small>{member.redeemed ?? 0} g claimed</small>
+              </div>
               {member.inactive ? (
                 <>
                   <strong>Inactive membership</strong>
