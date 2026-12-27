@@ -110,7 +110,7 @@ function Camera({ choose }) {
 }
 function Steps({ credits }) {
   const ready = Math.floor(credits / 4);
-  const filled = credits % 4;
+  const filled = credits && credits % 4 === 0 ? 4 : credits % 4;
   return (
     <>
       <div className="steps">
@@ -121,7 +121,9 @@ function Steps({ credits }) {
         ))}
       </div>
       <div className="line">
-        <span>{filled} of 4 toward next</span>
+        <span>
+          {filled === 4 ? "4 of 4 complete" : filled + " of 4 toward next"}
+        </span>
         <strong>{ready} ready</strong>
       </div>
     </>
