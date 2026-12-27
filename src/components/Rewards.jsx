@@ -182,7 +182,6 @@ export default function Rewards({ adminToken }) {
     [modal, setModal] = useState(""),
     [orderSearch, setOrderSearch] = useState(""),
     [orderId, setOrder] = useState(""),
-    [receipt, setReceipt] = useState(""),
     [busy, setBusy] = useState(false),
     [pending, setPending] = useState(null),
     [error, setError] = useState("");
@@ -229,10 +228,13 @@ export default function Rewards({ adminToken }) {
     setSecret("");
     setError("");
     setOrder("");
-    setReceipt("");
     setOrderSearch("");
     setModal(name);
-    setPending(member);
+    setPending(
+      name === "walkin"
+        ? { ...member, requestId: crypto.randomUUID() }
+        : member,
+    );
   }
   function choose(value) {
     setCode(value);
@@ -253,7 +255,7 @@ export default function Rewards({ adminToken }) {
         ...(modal === "pickup"
           ? { orderId }
           : modal === "walkin"
-            ? { receipt }
+            ? { requestId: pending.requestId }
             : {}),
       });
       toast.push(
@@ -421,7 +423,8 @@ export default function Rewards({ adminToken }) {
               {data.events.map((e) => (
                 <div className="event" key={e._id}>
                   <b>
-                    {labels[e.kind] || auditLabels[e.kind]} {e.reference}
+                    {labels[e.kind] || auditLabels[e.kind]}{" "}
+                    {e.kind === "pickup" ? e.reference : ""}
                   </b>{" "}
                   {auditLabels[e.kind]
                     ? ""
@@ -452,8 +455,8 @@ export default function Rewards({ adminToken }) {
             <>
               <p>
                 First try refreshing the original browser. If access was lost,
-                verify the member using their saved card or matching receipts. A
-                name alone is insufficient.
+                verify the member using their saved card or matching purchase
+                history. A name alone is insufficient.
               </p>
               <p>
                 The QR restores this membership on one device. The prior browser
@@ -499,15 +502,13 @@ export default function Rewards({ adminToken }) {
             <small>{pending.code}</small>
           </div>
           {modal === "walkin" && (
-            <label>
-              Unique receipt number
-              <input
-                maxLength={48}
-                placeholder="Enter receipt ID"
-                value={receipt}
-                onChange={(e) => setReceipt(e.target.value)}
-              />
-            </label>
+            <div className="line">
+              <span>After confirmation</span>
+              <strong>
+                {(pending.credits + 1) % 4 || 4} of 4
+                {(pending.credits + 1) % 4 === 0 ? " · Free Gram ready" : ""}
+              </strong>
+            </div>
           )}
           {modal === "pickup" && (
             <>
@@ -553,7 +554,6 @@ export default function Rewards({ adminToken }) {
             className="go"
             disabled={
               busy ||
-              (modal === "walkin" && !receipt.trim()) ||
               (modal === "pickup" && !order) ||
               pending.revision !== member?.revision
             }
