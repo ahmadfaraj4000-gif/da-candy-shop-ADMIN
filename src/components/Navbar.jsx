@@ -1,8 +1,9 @@
-import { CreditCard, Gift, LogOut, Megaphone, Menu, Package, Percent, ShoppingBag, X } from "lucide-react";
+import { QrCode, CreditCard, Gift, LogOut, Megaphone, Menu, Package, Percent, ShoppingBag, X } from "lucide-react";
 import { useMemo, useState } from "react";
 
 const tabs = [
   { id: "orders", label: "Orders", Icon: ShoppingBag },
+  { id: "rewards", label: "Rewards", Icon: QrCode },
   { id: "inventory", label: "Inventory", Icon: Package },
   { id: "promotions", label: "Promotions", Icon: Megaphone },
   { id: "payments", label: "QR Payments", Icon: CreditCard },

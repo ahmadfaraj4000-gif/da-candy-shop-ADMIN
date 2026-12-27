@@ -1,0 +1,238 @@
+@font-face {
+  font-family: DMS;
+  src: url("/dm.woff2");
+  font-weight: 100 1000;
+}
+.rw {
+  --lime: #a4ed27;
+  font:
+    16px/1.4 DMS,
+    system-ui;
+  color: #f4f5ed;
+  width: min(100%, 840px);
+  margin: auto;
+  display: grid;
+  gap: 15px;
+  overflow-wrap: anywhere;
+}
+.rw h1,
+.rw h2,
+.rw h3,
+.rw p {
+  margin: 0;
+  font-family: inherit;
+  letter-spacing: -0.035em;
+}
+.rw h2 {
+  font-size: 23px;
+}
+.rw h1 {
+  font-size: 34px;
+}
+.rw p,
+.rw small {
+  letter-spacing: 0;
+  color: #b5bdae;
+}
+.rw small {
+  display: block;
+  font-size: 13px;
+}
+.rw button,
+.rw input,
+.rw select,
+.rw .find {
+  font: inherit;
+  min-height: 48px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  background: #1c211b;
+  border: 1px solid #374334;
+  border-radius: 14px;
+  padding: 11px 14px;
+  color: inherit;
+  min-width: 0;
+  max-width: 100%;
+}
+.rw input,
+.rw select {
+  width: 100%;
+  background: #090c09;
+}
+.rw label input {
+  margin-top: 7px;
+}
+.rw .find input {
+  padding: 0;
+  margin: 0;
+  background: none;
+  border: none;
+  min-height: 26px;
+}
+.rw button {
+  cursor: pointer;
+  font-weight: 700;
+}
+.rw button:disabled {
+  opacity: 0.48;
+}
+.rw .go,
+.rw .filled {
+  background: var(--lime);
+  color: #091006;
+  border-color: var(--lime);
+}
+.rw .go {
+  min-height: 55px;
+  font-size: 17px;
+}
+.rw .line,
+.rw header,
+.rw .row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.rw header button {
+  padding: 0;
+  min-width: 45px;
+  min-height: 45px;
+  border-radius: 50%;
+}
+.rw .row {
+  text-align: left;
+  margin-top: -6px;
+}
+.rw .row span {
+  margin-left: auto;
+  white-space: nowrap;
+  color: var(--lime);
+}
+.rw .row small {
+  font-weight: 400;
+}
+.rw .stats,
+.rw .pair {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.rw .pair {
+  grid-template-columns: 1fr 1fr;
+}
+.rw .pair button {
+  padding: 8px;
+  font-size: 14px;
+}
+.rw .stats div,
+.rw .person {
+  background: linear-gradient(145deg, #20271d, #151714);
+  border: 1px solid #35422e;
+  border-radius: 15px;
+  padding: 15px;
+  color: #c6cfc0;
+  font-size: 14px;
+}
+.rw .stats b,
+.rw .person b {
+  display: block;
+  color: #fff;
+  font-size: 23px;
+}
+.rw .stats b {
+  color: var(--lime);
+  font-size: 28px;
+}
+.rw.sheet {
+  display: none;
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(calc(100% - 24px), 440px);
+  max-width: none;
+  max-height: 90dvh;
+  border: 1px solid #3a4934;
+  border-radius: 24px;
+  padding: 22px;
+  background: linear-gradient(155deg, #1b2317, #0e110e 70%);
+  box-shadow: 0 30px 90px #000b;
+  overscroll-behavior: contain;
+}
+.rw.sheet[open] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.rw.sheet::backdrop {
+  background: #020500c9;
+  backdrop-filter: blur(7px);
+}
+.rw .steps {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(#50653e, #50653e) center/96% 2px no-repeat;
+}
+.rw .steps b {
+  border: 1px solid #64705e;
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+.rw .steps b:not(.filled) {
+  background: #151d13;
+}
+.rw .event {
+  border-top: 1px solid #33412c;
+  padding-top: 10px;
+  font-size: 14px;
+}
+.rw strong,
+.rw a {
+  color: var(--lime);
+}
+.rw [role="alert"] {
+  color: #ffc58f;
+}
+.rw .join {
+  display: block;
+  width: min(100%, 300px);
+  margin: auto;
+  border-radius: 12px;
+}
+.rw .viewfinder {
+  aspect-ratio: 1;
+  position: relative;
+  background: #050605;
+  border-radius: 16px;
+  overflow: hidden;
+}
+.rw video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  position: absolute;
+}
+.rw .viewfinder:after {
+  content: "";
+  position: absolute;
+  inset: 12%;
+  border: 3px solid var(--lime);
+  border-radius: 16px;
+  box-shadow: 0 0 0 80px #0006;
+}
+@media (max-width: 580px) {
+  .rw .stats {
+    grid-template-columns: 1fr 1fr;
+  }
+  .rw.sheet {
+    padding: 17px;
+  }
+  .rw .stats div {
+    padding: 10px 14px;
+  }
+}

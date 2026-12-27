@@ -1,3 +1,4 @@
+import Rewards from "../components/Rewards.jsx";
 import { Plus } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery } from "convex/react";
@@ -576,6 +577,7 @@ export default function Dashboard({ adminToken, onLogout }) {
     <>
       <Navbar activeTab={activeTab} onTabChange={handleTabChange} onLogout={onLogout} />
       <main className="dashboard">
+        {activeTab === "rewards" ? <Rewards adminToken={adminToken} /> : <>
         <section className="metric-grid">
           <article><span>Pending</span><strong>{metrics.pending}</strong></article>
           <article><span>Ready</span><strong>{metrics.ready}</strong></article>
@@ -642,6 +644,7 @@ export default function Dashboard({ adminToken, onLogout }) {
             <div className="state-card">Choose an admin section.</div>
           )}
         </section>
+        </>}
       </main>
       <Footer />
 
