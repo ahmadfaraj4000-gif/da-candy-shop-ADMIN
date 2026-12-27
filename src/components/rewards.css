@@ -236,3 +236,19 @@
     padding: 10px 14px;
   }
 }
+.rw .danger-link {
+  color: #ffb39d;
+  border-color: #85594d;
+}
+.rw .danger-confirm {
+  background: #ffad95;
+  border-color: #ffad95;
+  color: #301004;
+  min-height: 55px;
+}
+.rw .recovery-code svg {
+  display: block;
+  width: min(100%, 310px);
+  margin: auto;
+  border-radius: 14px;
+}

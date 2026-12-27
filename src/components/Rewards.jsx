@@ -1,3 +1,4 @@
+import qrcode from "qrcode-generator";
 import { useState, useEffect, useRef } from "react";
 import { useQuery, useMutation } from "convex/react";
 import { makeFunctionReference } from "convex/server";
@@ -126,6 +127,48 @@ function Steps({ credits }) {
     </>
   );
 }
+const management = makeFunctionReference("rewards:manage");
+const auditLabels = {
+  issued: "Recovery QR issued",
+  restored: "Card restored",
+  unenroll: "Unenrolled",
+};
+function RecoveryCode({ secret, done }) {
+  const [expired, setExpired] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setExpired(true), 300000);
+    return () => clearTimeout(timer);
+  }, []);
+  const qr = qrcode(0, "M");
+  qr.addData("https://dacandyshopllc.com/rewards/#recover=" + secret);
+  qr.make();
+  return (
+    <Sheet title="Restore card" close={done}>
+      {expired ? (
+        <p>Code expired. Verify the member and issue a new QR.</p>
+      ) : (
+        <>
+          <div
+            className="recovery-code"
+            dangerouslySetInnerHTML={{
+              __html: qr.createSvgTag({
+                cellSize: 7,
+                margin: 28,
+                scalable: true,
+              }),
+            }}
+          />
+          <strong>One scan · Valid for 5 minutes</strong>
+          <p>
+            Have the verified member scan this in Safari and tap Restore on this
+            device. Do not share or photograph this code.
+          </p>
+        </>
+      )}
+      <button onClick={done}>Done</button>
+    </Sheet>
+  );
+}
 const labels = {
   walkin: "Walk-in",
   pickup: "Online pickup",
@@ -147,10 +190,41 @@ export default function Rewards({ adminToken }) {
     modal === "pickup" ? { adminToken, search: orderSearch } : "skip",
   );
   const apply = useMutation(confirm);
+  const manage = useMutation(management);
+  const [secret, setSecret] = useState("");
+  async function updateMembership() {
+    if (!pending || busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      const res = await manage({
+        adminToken,
+        code: pending.code,
+        revision: pending.revision,
+        action: modal,
+      });
+      if (res) {
+        setSecret(res.secret);
+        setModal("issued");
+      } else {
+        toast.push("Member unenrolled. History retained.");
+        setModal("");
+      }
+    } catch (e) {
+      setError(
+        typeof e.data === "string"
+          ? e.data
+          : "Unable to update membership. Reopen the card and verify its status.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
   const toast = useToast();
   const member = data?.current;
   function open(name) {
     if (busy) return;
+    setSecret("");
     setError("");
     setOrder("");
     setReceipt("");
@@ -209,7 +283,7 @@ export default function Rewards({ adminToken }) {
       </div>
       <div className="stats">
         {[
-          ["Members", "total"],
+          ["Active members", "total"],
           ["Purchases", "purchases"],
           ["Rewards ready", "ready"],
           ["Redeemed", "redeemed"],
@@ -241,9 +315,11 @@ export default function Rewards({ adminToken }) {
             <small>{m.code}</small>
           </div>
           <span>
-            {m.credits >= 4
-              ? Math.floor(m.credits / 4) + " ready"
-              : m.credits + " / 4"}
+            {m.inactive
+              ? "Inactive"
+              : m.credits >= 4
+                ? Math.floor(m.credits / 4) + " ready"
+                : m.credits + " / 4"}
           </span>
           <ChevronRight size={18} />
         </button>
@@ -295,24 +371,47 @@ export default function Rewards({ adminToken }) {
           ) : (
             <>
               <small>{member.code}</small>
-              <Steps credits={member.credits} />
-              <div className="pair">
-                <button onClick={() => open("walkin")}>
-                  <Store size={19} />
-                  Walk-in
-                </button>
-                <button onClick={() => open("pickup")}>
-                  <ShoppingBag size={19} />
-                  Online pickup
-                </button>
-              </div>
-              {member.credits >= 4 && (
+              {member.inactive ? (
                 <>
-                  <button className="go" onClick={() => open("redeem")}>
-                    <Gift />
-                    Redeem Free Gram
-                  </button>
-                  <button onClick={() => open("")}>Save for later</button>
+                  <strong>Inactive membership</strong>
+                  <p>
+                    Archived balance · {member.credits} credits. This card can
+                    no longer earn or redeem rewards.
+                  </p>
+                </>
+              ) : (
+                <>
+                  <Steps credits={member.credits} />
+                  <div className="pair">
+                    <button onClick={() => open("walkin")}>
+                      <Store size={19} />
+                      Walk-in
+                    </button>
+                    <button onClick={() => open("pickup")}>
+                      <ShoppingBag size={19} />
+                      Online pickup
+                    </button>
+                  </div>
+                  {member.credits >= 4 && (
+                    <>
+                      <button className="go" onClick={() => open("redeem")}>
+                        <Gift />
+                        Redeem Free Gram
+                      </button>
+                      <button onClick={() => open("")}>Save for later</button>
+                    </>
+                  )}
+                  <div className="pair">
+                    <button onClick={() => open("recover")}>
+                      Restore card
+                    </button>
+                    <button
+                      className="danger-link"
+                      onClick={() => open("unenroll")}
+                    >
+                      Unenroll
+                    </button>
+                  </div>
                 </>
               )}
               <h3>Recent history</h3>
@@ -320,9 +419,11 @@ export default function Rewards({ adminToken }) {
               {data.events.map((e) => (
                 <div className="event" key={e._id}>
                   <b>
-                    {labels[e.kind]} {e.reference}
+                    {labels[e.kind] || auditLabels[e.kind]} {e.reference}
                   </b>{" "}
-                  · {e.kind === "redeem" ? "−4" : "+1"}
+                  {auditLabels[e.kind]
+                    ? ""
+                    : " · " + (e.kind === "redeem" ? "−4" : "+1")}
                   <small>
                     {new Date(e._creationTime).toLocaleString()} · {e.actor}
                   </small>
@@ -330,6 +431,60 @@ export default function Rewards({ adminToken }) {
               ))}
             </>
           )}
+        </Sheet>
+      )}
+      {modal === "issued" && secret && (
+        <RecoveryCode secret={secret} done={() => open("member")} />
+      )}
+      {["recover", "unenroll"].includes(modal) && pending && (
+        <Sheet
+          title={modal === "recover" ? "Restore card?" : "Unenroll member?"}
+          close={() => open("member")}
+        >
+          <div className="person">
+            <b>{pending.nickname}</b>
+            <small>{pending.code}</small>
+            <strong>{pending.credits} credits</strong>
+          </div>
+          {modal === "recover" ? (
+            <>
+              <p>
+                First try refreshing the original browser. If access was lost,
+                verify the member using their saved card or matching receipts. A
+                name alone is insufficient.
+              </p>
+              <p>
+                The QR restores this membership on one device. The prior browser
+                loses access. Credits and history stay intact.
+              </p>
+            </>
+          ) : (
+            <>
+              <p>
+                The old QR and Wallet pass will stop earning and redeeming
+                immediately. A saved pass may still appear on the phone.
+              </p>
+              <p>
+                History and balance stay archived. Rejoining starts at zero. For
+                a failed download, restore the existing card instead.
+              </p>
+            </>
+          )}
+          {error && <p role="alert">{error}</p>}
+          <button
+            disabled={busy || pending.revision !== member?.revision}
+            className={modal === "recover" ? "go" : "danger-confirm"}
+            onClick={updateMembership}
+          >
+            {busy
+              ? "Saving…"
+              : modal === "recover"
+                ? "Verified member · Create QR"
+                : "Confirm unenrollment"}
+          </button>
+          <button disabled={busy} onClick={() => open("member")}>
+            Cancel
+          </button>
         </Sheet>
       )}
       {isAction && pending && (
