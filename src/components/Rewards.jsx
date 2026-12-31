@@ -8,6 +8,7 @@ import {
   X,
   Check,
   Gift,
+  Trash2,
   ChevronRight,
   Search,
   ShoppingBag,
@@ -193,9 +194,16 @@ export default function Rewards({ adminToken }) {
   );
   const apply = useMutation(confirm);
   const manage = useMutation(management);
+  const [deleteCode, setDeleteCode] = useState("");
   const [secret, setSecret] = useState("");
   async function updateMembership() {
-    if (!pending || busy) return;
+    if (
+      !pending ||
+      busy ||
+      (modal === "delete" &&
+        deleteCode.trim().toUpperCase() !== pending.code.slice(-4))
+    )
+      return;
     setBusy(true);
     setError("");
     try {
@@ -209,7 +217,14 @@ export default function Rewards({ adminToken }) {
         setSecret(res.secret);
         setModal("issued");
       } else {
-        toast.push("Member unenrolled. History retained.");
+        toast.push(
+          modal === "delete"
+            ? "Member permanently deleted."
+            : "Member unenrolled. History retained.",
+        );
+        setCode("");
+        setPending(null);
+        setDeleteCode("");
         setModal("");
       }
     } catch (e) {
@@ -226,6 +241,7 @@ export default function Rewards({ adminToken }) {
   const member = data?.current;
   function open(name) {
     if (busy) return;
+    setDeleteCode("");
     setSecret("");
     setError("");
     setOrder("");
@@ -301,35 +317,57 @@ export default function Rewards({ adminToken }) {
           </div>
         ))}
       </div>
-      <button className="go" onClick={() => open("scan")}>
-        <ScanLine />
-        Scan member card
-      </button>
-      <label className="find">
-        <Search size={19} />
-        <input
-          placeholder="Search name, phone or code"
-          aria-label="Search members"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
-      </label>
+      <div className="member-tools">
+        <button className="go" onClick={() => open("scan")}>
+          <ScanLine />
+          Scan member card
+        </button>
+        <label className="find">
+          <Search size={19} />
+          <input
+            placeholder="Search name, phone or code"
+            aria-label="Search members"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </label>
+      </div>
       <h2>{search ? "Search results" : "Recent members"}</h2>
+      {!!data?.members.length && (
+        <div aria-hidden="true" className="member-head">
+          <b>Member</b>
+          <b>Phone</b>
+          <b>Member code</b>
+          <b>Progress</b>
+        </div>
+      )}
       {data?.members.map((m) => (
         <button className="row" key={m.code} onClick={() => choose(m.code)}>
-          <div>
-            <b>{m.nickname}</b>
-            {m.phoneLast4 && <small>Phone ending in {m.phoneLast4}</small>}
-            <small>{m.code}</small>
-          </div>
-          <span>
+          <b className="member-name">{m.nickname}</b>
+          <small className="member-phone">
+            {m.phoneLast4 ? "••• ••• " + m.phoneLast4 : "—"}
+          </small>
+          <small className="member-code">{m.code}</small>
+          <span className="member-status">
+            {!m.inactive && (
+              <i className="mini-checks" aria-hidden="true">
+                {Array.from({ length: 10 }, (_, i) => (
+                  <i
+                    key={i}
+                    className={
+                      i < (m.credits ? m.credits % 10 || 10 : 0) ? "on" : ""
+                    }
+                  />
+                ))}
+              </i>
+            )}
             {m.inactive
               ? "Inactive"
               : m.credits >= 10
                 ? Math.floor(m.credits / 10) + " ready"
                 : m.credits + " / 10"}
           </span>
-          <ChevronRight size={18} />
+          <ChevronRight className="member-arrow" size={18} />
         </button>
       ))}
       {data && !data.members.length && (
@@ -450,8 +488,62 @@ export default function Rewards({ adminToken }) {
                   </small>
                 </div>
               ))}
+              <div className="delete-area">
+                <button
+                  className="delete-member"
+                  onClick={() => open("delete")}
+                >
+                  <Trash2 size={16} />
+                  Delete member
+                </button>
+              </div>
             </>
           )}
+        </Sheet>
+      )}
+      {modal === "delete" && pending && (
+        <Sheet title="Delete member permanently?" close={() => open("member")}>
+          <div className="person">
+            <b>{pending.nickname}</b>
+            <small>{pending.code}</small>
+            {pending.phone && (
+              <small>Phone ending in {pending.phone.slice(-4)}</small>
+            )}
+            <strong>{pending.credits} checks</strong>
+          </div>
+          <p>
+            This removes the rewards profile, balance, saved rewards and
+            history. The card will stop working. Purchase orders stay on file.
+            This cannot be undone.
+          </p>
+          <label>
+            Enter <strong>{pending.code.slice(-4)}</strong> to confirm
+            <input
+              autoComplete="off"
+              maxLength={4}
+              value={deleteCode}
+              onChange={(e) => setDeleteCode(e.target.value)}
+              disabled={busy}
+            />
+          </label>
+          {error && <p role="alert">{error}</p>}
+          {data && pending.revision !== member?.revision && (
+            <p role="alert">Membership changed. Reopen the member details.</p>
+          )}
+          <button disabled={busy} onClick={() => open("member")}>
+            Cancel
+          </button>
+          <button
+            className="danger-confirm"
+            disabled={
+              busy ||
+              pending.revision !== member?.revision ||
+              deleteCode.trim().toUpperCase() !== pending.code.slice(-4)
+            }
+            onClick={updateMembership}
+          >
+            {busy ? "Deleting…" : "Delete permanently"}
+          </button>
         </Sheet>
       )}
       {modal === "issued" && secret && (

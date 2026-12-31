@@ -254,3 +254,121 @@
   margin: auto;
   border-radius: 14px;
 }
+
+.rw .member-tools {
+  display: grid;
+  gap: 15px;
+}
+.rw .member-head,
+.rw .mini-checks {
+  display: none;
+}
+.rw .row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-areas: "name status arrow" "phone status arrow" "code status arrow";
+  gap: 2px 8px;
+}
+.rw .member-name {
+  grid-area: name;
+}
+.rw .member-phone {
+  grid-area: phone;
+  font-variant-numeric: tabular-nums;
+}
+.rw .member-code {
+  grid-area: code;
+}
+.rw .member-status {
+  grid-area: status;
+}
+.rw .member-arrow {
+  grid-area: arrow;
+}
+.rw .delete-area {
+  border-top: 1px solid #374334;
+  padding-top: 6px;
+}
+.rw button.delete-member {
+  background: none;
+  border: 0;
+  color: #ffb39d;
+  font-size: 14px;
+  font-weight: 500;
+  padding: 8px 0;
+}
+.rw button.delete-member:hover {
+  text-decoration: underline;
+}
+@media (min-width: 901px) {
+  .dashboard > .rw {
+    width: 100%;
+    margin: 0;
+    gap: 20px;
+  }
+  .rw .stats {
+    gap: 16px;
+  }
+  .rw .stats div {
+    padding: 20px 22px;
+  }
+  .rw .stats b {
+    font-size: 32px;
+  }
+  .rw .member-tools {
+    grid-template-columns: minmax(260px, 1fr) minmax(0, 3fr);
+    gap: 16px;
+  }
+  .rw .find {
+    justify-content: flex-start;
+  }
+  .rw .row,
+  .rw .member-head {
+    display: grid;
+    grid-template-columns: minmax(135px, 1.45fr) minmax(115px, 0.85fr) minmax(
+        185px,
+        1.25fr
+      ) minmax(215px, 1fr) 20px;
+    grid-template-areas: "name phone code status arrow";
+    align-items: center;
+    padding: 18px 22px;
+    gap: 12px;
+  }
+  .rw .member-head {
+    padding-block: 0 3px;
+    font-size: 13px;
+    color: #b5bdae;
+  }
+  .rw .row {
+    margin-top: -10px;
+    min-height: 70px;
+  }
+  .rw .row:hover {
+    border-color: #889e70;
+    background: #222b1e;
+  }
+  .rw .row small {
+    font-size: 15px;
+  }
+  .rw .row .member-status {
+    margin: 0;
+    display: flex;
+    gap: 15px;
+    align-items: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .rw .mini-checks {
+    display: flex;
+    gap: 4px;
+  }
+  .rw .mini-checks i {
+    border-radius: 50%;
+    width: 10px;
+    height: 10px;
+    border: 1px solid #738469;
+  }
+  .rw .mini-checks .on {
+    background: var(--lime);
+    border-color: var(--lime);
+  }
+}
