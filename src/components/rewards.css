@@ -170,15 +170,17 @@
   backdrop-filter: blur(7px);
 }
 .rw .steps {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  background: linear-gradient(#50653e, #50653e) center/96% 2px no-repeat;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  place-items: center;
+  gap: 10px 4px;
+  max-width: 340px;
+  margin: 12px auto;
 }
 .rw .steps b {
   border: 1px solid #64705e;
-  width: 48px;
-  height: 48px;
+  width: min(100%, 44px);
+  aspect-ratio: 1;
   display: grid;
   place-items: center;
   border-radius: 50%;

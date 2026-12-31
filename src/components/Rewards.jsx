@@ -109,20 +109,20 @@ function Camera({ choose }) {
   );
 }
 function Steps({ credits }) {
-  const ready = Math.floor(credits / 4);
-  const filled = credits && credits % 4 === 0 ? 4 : credits % 4;
+  const ready = Math.floor(credits / 10);
+  const filled = credits && credits % 10 === 0 ? 10 : credits % 10;
   return (
     <>
       <div className="steps">
-        {[1, 2, 3, 4].map((i) => (
+        {Array.from({ length: 10 }, (_, i) => i + 1).map((i) => (
           <b key={i} className={i <= filled ? "filled" : ""}>
-            {i <= filled ? <Check /> : i === 4 ? <Gift /> : i}
+            {i <= filled ? <Check /> : i === 10 ? <Gift /> : i}
           </b>
         ))}
       </div>
       <div className="line">
         <span>
-          {filled === 4 ? "4 of 4 complete" : filled + " of 4 toward next"}
+          {filled === 10 ? "10 of 10 complete" : filled + " of 10 toward next"}
         </span>
         <strong>{ready} ready</strong>
       </div>
@@ -131,6 +131,7 @@ function Steps({ credits }) {
 }
 const management = makeFunctionReference("rewards:manage");
 const auditLabels = {
+  reset: "Test balance reset",
   issued: "Recovery QR issued",
   restored: "Card restored",
   unenroll: "Unenrolled",
@@ -174,7 +175,7 @@ function RecoveryCode({ secret, done }) {
 const labels = {
   walkin: "Walk-in",
   pickup: "Online pickup",
-  redeem: "Free Gram",
+  redeem: "Free $20 Eighth",
 };
 export default function Rewards({ adminToken }) {
   const [search, setSearch] = useState(""),
@@ -259,7 +260,9 @@ export default function Rewards({ adminToken }) {
             : {}),
       });
       toast.push(
-        (modal === "redeem" ? "Free Gram redeemed" : "Purchase confirmed") +
+        (modal === "redeem"
+          ? "Free $20 Eighth redeemed"
+          : "Purchase confirmed") +
           " · " +
           balance +
           " credits left",
@@ -290,7 +293,7 @@ export default function Rewards({ adminToken }) {
           ["Active members", "total"],
           ["Purchases", "purchases"],
           ["Rewards ready", "ready"],
-          ["Grams claimed", "redeemed"],
+          ["Rewards claimed", "redeemed"],
         ].map(([label, k]) => (
           <div key={k}>
             {label}
@@ -321,9 +324,9 @@ export default function Rewards({ adminToken }) {
           <span>
             {m.inactive
               ? "Inactive"
-              : m.credits >= 4
-                ? Math.floor(m.credits / 4) + " ready"
-                : m.credits + " / 4"}
+              : m.credits >= 10
+                ? Math.floor(m.credits / 10) + " ready"
+                : m.credits + " / 10"}
           </span>
           <ChevronRight size={18} />
         </button>
@@ -376,7 +379,7 @@ export default function Rewards({ adminToken }) {
             <>
               <div className="line">
                 <small>{member.code}</small>
-                <small>{member.redeemed ?? 0} g claimed</small>
+                <small>{member.redeemed ?? 0} rewards claimed</small>
               </div>
               {member.inactive ? (
                 <>
@@ -399,11 +402,11 @@ export default function Rewards({ adminToken }) {
                       Online pickup
                     </button>
                   </div>
-                  {member.credits >= 4 && (
+                  {member.credits >= 10 && (
                     <>
                       <button className="go" onClick={() => open("redeem")}>
                         <Gift />
-                        Redeem Free Gram
+                        Redeem Free $20 Eighth
                       </button>
                       <button onClick={() => open("")}>Save for later</button>
                     </>
@@ -431,7 +434,7 @@ export default function Rewards({ adminToken }) {
                   </b>{" "}
                   {auditLabels[e.kind]
                     ? ""
-                    : " · " + (e.kind === "redeem" ? "−4" : "+1")}
+                    : " · " + (e.kind === "redeem" ? "−10" : "+1")}
                   <small>
                     {new Date(e._creationTime).toLocaleString()} · {e.actor}
                   </small>
@@ -497,7 +500,7 @@ export default function Rewards({ adminToken }) {
       )}
       {isAction && pending && (
         <Sheet
-          title={modal === "redeem" ? "Redeem Free Gram?" : labels[modal]}
+          title={modal === "redeem" ? "Redeem Free $20 Eighth?" : labels[modal]}
           close={() => open("member")}
         >
           <div className="person">
@@ -508,8 +511,10 @@ export default function Rewards({ adminToken }) {
             <div className="line">
               <span>After confirmation</span>
               <strong>
-                {(pending.credits + 1) % 4 || 4} of 4
-                {(pending.credits + 1) % 4 === 0 ? " · Free Gram ready" : ""}
+                {(pending.credits + 1) % 10 || 10} of 10
+                {(pending.credits + 1) % 10 === 0
+                  ? " · Free $20 Eighth ready. Redeem now or save it."
+                  : ""}
               </strong>
             </div>
           )}
@@ -547,8 +552,8 @@ export default function Rewards({ adminToken }) {
           )}
           <p>
             {modal === "redeem"
-              ? "Use 4 credits. " +
-                (pending.credits - 4) +
+              ? "Use 10 credits. " +
+                (pending.credits - 10) +
                 " will remain. Confirm only when handing over the reward."
               : "Confirm this member’s paid purchase to add one credit."}
           </p>
