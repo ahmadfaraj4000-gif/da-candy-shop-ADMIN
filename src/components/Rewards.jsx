@@ -88,7 +88,7 @@ function Camera({ choose }) {
         }, 180);
       } catch {
         setMessage(
-          "Camera unavailable. Close this window and search by name or card code.",
+          "Camera unavailable. Close this window and search by name, phone or card code.",
         );
       }
     }
@@ -308,7 +308,7 @@ export default function Rewards({ adminToken }) {
       <label className="find">
         <Search size={19} />
         <input
-          placeholder="Search name or member code"
+          placeholder="Search name, phone or code"
           aria-label="Search members"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
@@ -319,6 +319,7 @@ export default function Rewards({ adminToken }) {
         <button className="row" key={m.code} onClick={() => choose(m.code)}>
           <div>
             <b>{m.nickname}</b>
+            {m.phoneLast4 && <small>Phone ending in {m.phoneLast4}</small>}
             <small>{m.code}</small>
           </div>
           <span>
@@ -381,6 +382,15 @@ export default function Rewards({ adminToken }) {
                 <small>{member.code}</small>
                 <small>{member.redeemed ?? 0} rewards claimed</small>
               </div>
+              {member.phone && (
+                <small>
+                  Phone{" "}
+                  {member.phone.replace(
+                    /^(\d{3})(\d{3})(\d{4})$/,
+                    "($1) $2-$3",
+                  )}
+                </small>
+              )}
               {member.inactive ? (
                 <>
                   <strong>Inactive membership</strong>
@@ -455,6 +465,9 @@ export default function Rewards({ adminToken }) {
           <div className="person">
             <b>{pending.nickname}</b>
             <small>{pending.code}</small>
+            {pending.phone && (
+              <small>Phone ending in {pending.phone.slice(-4)}</small>
+            )}
             <strong>{pending.credits} credits</strong>
           </div>
           {modal === "recover" ? (
@@ -462,7 +475,7 @@ export default function Rewards({ adminToken }) {
               <p>
                 First try refreshing the original browser. If access was lost,
                 verify the member using their saved card or matching purchase
-                history. A name alone is insufficient.
+                history. A name or phone number alone is insufficient.
               </p>
               <p>
                 The QR restores this membership on one device. The prior browser
@@ -506,6 +519,9 @@ export default function Rewards({ adminToken }) {
           <div className="person">
             <b>{pending.nickname}</b>
             <small>{pending.code}</small>
+            {pending.phone && (
+              <small>Phone ending in {pending.phone.slice(-4)}</small>
+            )}
           </div>
           {modal === "walkin" && (
             <div className="line">
